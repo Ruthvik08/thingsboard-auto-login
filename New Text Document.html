@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ThingsBoard Auto Login</title>
+    <meta charset="UTF-8">
+</head>
+<body>
+<script>
+    const TB_URL = 'https://thingsboard.cloud';
+    const USERNAME = 'sushil@allcadservices.com';
+    const PASSWORD = '@MCJW@v6m!m77Pf';
+    const DASHBOARD_ID = '2e0ffec0-be1b-11f0-8f53-855df0f2e39c';
+    const DASHBOARD_URL = `${TB_URL}/dashboard/${DASHBOARD_ID}?embed=true`;
+
+    async function loginAndOpenDashboard() {
+        // If not already logged in
+        if (!localStorage.getItem('jwt_token')) {
+            try {
+                const response = await fetch(`${TB_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: USERNAME, password: PASSWORD })
+                });
+
+                if (!response.ok) throw new Error('Login failed');
+
+                const data = await response.json();
+                localStorage.setItem('jwt_token', data.token);
+
+                // Create a hidden iframe to /home to trigger session
+                const iframe = document.createElement('iframe');
+                iframe.style.display = 'none';
+                iframe.src = `${TB_URL}/home`;
+                document.body.appendChild(iframe);
+
+                // Wait 2 seconds for session to initialize, then redirect
+                setTimeout(() => {
+                    window.location.href = DASHBOARD_URL;
+                }, 2000);
+            } catch (error) {
+                alert('Login failed: ' + error.message);
+            }
+        } else {
+            // Already logged in
+            window.location.href = DASHBOARD_URL;
+        }
+    }
+
+    loginAndOpenDashboard();
+</script>
+</body>
+</html>
